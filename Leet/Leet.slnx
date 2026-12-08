@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Leet/Leet.vcxproj" Id="00907299-7687-475a-861c-ec2ae67655b8" />
+</Solution>
