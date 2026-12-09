@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <format>
 #include <iostream>
@@ -187,6 +188,90 @@ std::string Convert(const std::string& s, int numRows)
 	return result;
 }
 
+//
+// https://leetcode.com/problems/reverse-integer/
+//
+
+int Reverse(int x)
+{
+	int result = 0;
+	while (x)
+	{
+		int digit = x % 10;
+		if (result > INT_MAX / 10 ||
+			(result == INT_MAX / 10 && digit > INT_MAX % 10))
+		{
+			return 0;
+		}
+		if (result < INT_MIN / 10 ||
+			(result == INT_MIN / 10 && digit < INT_MIN % 10))
+		{
+			return 0;
+		}
+
+		result = result * 10 + digit;
+		x /= 10;
+	}
+	return result;
+}
+
+//
+// https://leetcode.com/problems/container-with-most-water/
+//
+
+int MaxArea(const std::vector<int>& height)
+{
+	int maxArea = 0;
+	for (auto left = height.begin(); left != height.end() - 1; ++left)
+	{
+		for (auto right = left + 1; right != height.end(); ++right)
+		{
+			int area = static_cast<int>(std::distance(left, right)) * std::min(*left, *right);
+			if (area > maxArea)
+			{
+				maxArea = area;
+			}
+		}
+	}
+	return maxArea;
+}
+
+//
+// https://leetcode.com/problems/integer-to-roman/
+//
+
+std::string IntToRoman(int num)
+{
+	std::string result;
+
+	static std::array<std::pair<int, std::string>, 13> numerals = { {
+		{ 1000, "M" },
+		{ 900, "CM" },
+		{ 500, "D" },
+		{ 400, "CD" },
+		{ 100, "C" },
+		{ 90, "XC" },
+		{ 50, "L" },
+		{ 40, "XL" },
+		{ 10, "X" },
+		{ 9, "IX" },
+		{ 5, "V" },
+		{ 4, "IV" },
+		{ 1, "I" }
+	} };
+
+	for (const auto& [v, s] : numerals)
+	{
+		while (num >= v)
+		{
+			result += s;
+			num -= v;
+		}
+	}
+
+	return result;
+}
+
 int main(int argc, char* argv[])
 {
 	PrintTwoSum({ 2, 7, 11, 15 }, 9);
@@ -215,6 +300,27 @@ int main(int argc, char* argv[])
 	assert(c3 == "A");
 	std::string c4 = Convert("", 1);
 	assert(c4 == "");
+
+	int r1 = Reverse(123);
+	assert(r1 == 321);
+	int r2 = Reverse(-123);
+	assert(r2 == -321);
+	int r3 = Reverse(120);
+	assert(r3 == 21);
+	int r4 = Reverse(1000000003);
+	assert(r4 == 0);
+	int r5 = Reverse(-1000000003);
+	assert(r5 == 0);
+
+	int ma1 = MaxArea({ 1,8,6,2,5,4,8,3,7 });
+	assert(ma1 == 49);
+
+	std::string i2r1 = IntToRoman(3749);
+	assert(i2r1 == "MMMDCCXLIX");
+	std::string i2r2 = IntToRoman(58);
+	assert(i2r2 == "LVIII");
+	std::string i2r3 = IntToRoman(1994);
+	assert(i2r3 == "MCMXCIV");
 
 	return 0;
 }
