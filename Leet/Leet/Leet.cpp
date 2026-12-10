@@ -6,6 +6,8 @@
 #include <optional>
 #include <queue>
 #include <set>
+#include <stack>
+#include <unordered_map>
 
 //
 // https://leetcode.com/problems/two-sum/description/
@@ -272,6 +274,250 @@ std::string IntToRoman(int num)
 	return result;
 }
 
+//
+// https://leetcode.com/problems/roman-to-integer/
+//
+
+int RomanToInt(const std::string& s)
+{
+	int result = 0;
+
+	static std::array<std::pair<std::string, int>, 13> numerals = { {
+		{ "M", 1000 },
+		{ "CM", 900 },
+		{ "D", 500 },
+		{ "CD", 400 },
+		{ "C", 100 },
+		{ "XC", 90 },
+		{ "L", 50 },
+		{ "XL", 40 },
+		{ "X", 10 },
+		{ "IX", 9 },
+		{ "V", 5 },
+		{ "IV", 4 },
+		{ "I", 1 }
+	} };
+
+	std::string::size_type location = 0;
+	for (const auto& [num, value] : numerals)
+	{
+		while (s.find(num, location) == location)
+		{
+			result += value;
+			location += num.length();
+		}
+	}
+
+	return result;
+}
+
+//
+// https://leetcode.com/problems/longest-common-prefix/
+//
+
+std::string LongestCommonPrefix(const std::vector<std::string>& strs)
+{
+	std::vector<std::pair<std::string::const_iterator, std::string::const_iterator>> charIts;
+	charIts.reserve(strs.size());
+
+	for (const std::string& str : strs)
+	{
+		charIts.push_back({ str.cbegin(), str.cend() });
+	}
+
+	auto sameChar = [&charIts]() -> std::optional<char>
+	{
+		if (charIts.empty())
+		{
+			return {};
+		}
+
+		if (std::any_of(charIts.begin(), charIts.end(), [](const auto& charIt) { return charIt.first == charIt.second; }))
+		{
+			return {};
+		}
+
+		char c = *charIts[0].first;
+		for (auto& [it, _] : charIts)
+		{
+			if (*it != c)
+			{
+				return {};
+			}
+			++it;
+		}
+		return c;
+	};
+
+	std::string prefix;
+
+	while (std::optional<char> c = sameChar())
+	{
+		prefix.push_back(*c);
+	}
+
+	return prefix;
+}
+
+//
+// https://leetcode.com/problems/3sum/
+//
+
+std::vector<std::vector<int>> ThreeSum(const std::vector<int>& nums)
+{
+	std::set<std::vector<int>> results;
+
+	for (int i = 0; i < nums.size(); i++)
+	{
+		for (int j = i + 1; j < nums.size(); j++)
+		{
+			for (int k = j + 1; k < nums.size(); k++)
+			{
+				if (nums[i] + nums[j] + nums[k] == 0)
+				{
+					std::vector<int> triplet = { nums[i], nums[j], nums[k] };
+					std::sort(triplet.begin(), triplet.end());
+					results.insert(triplet);
+				}
+			}
+		}
+	}
+
+	return { results.begin(), results.end() };
+}
+
+//
+// https://leetcode.com/problems/3sum-closest/
+//
+
+int ThreeSumClosest(const std::vector<int>& nums, int target)
+{
+	int bestTotal = 0;
+	int bestDiff = INT_MAX;
+
+	for (int i = 0; i < nums.size(); i++)
+	{
+		for (int j = i + 1; j < nums.size(); j++)
+		{
+			for (int k = j + 1; k < nums.size(); k++)
+			{
+				int total = nums[i] + nums[j] + nums[k];
+				int diff = std::abs(total - target);
+				if (diff < bestDiff)
+				{
+					bestTotal = total;
+					bestDiff = diff;
+				}
+			}
+		}
+	}
+
+	return bestTotal;
+}
+
+//
+// https://leetcode.com/problems/letter-combinations-of-a-phone-number/
+//
+
+std::vector<std::string> LetterCombinationsRecursive(const std::string& digits)
+{
+	static std::unordered_map<char, std::vector<char>> telephone =
+	{
+		{ '2', std::vector<char>({'a', 'b', 'c'}) },
+		{ '3', std::vector<char>({'d', 'e', 'f'}) },
+		{ '4', std::vector<char>({'g', 'h', 'i'}) },
+		{ '5', std::vector<char>({'j', 'k', 'l'}) },
+		{ '6', std::vector<char>({'m', 'n', 'o'}) },
+		{ '7', std::vector<char>({'p', 'q', 'r', 's'}) },
+		{ '8', std::vector<char>({'t', 'u', 'v'}) },
+		{ '9', std::vector<char>({'w', 'x', 'y', 'z'}) }
+	};
+
+	std::vector<std::string> result;
+
+	char digit = digits.front();
+	std::string headless = digits.substr(1);
+	if (headless.empty())
+	{
+		const std::vector<char>& letters = telephone.find(digit)->second;
+		for (char letter : letters)
+		{
+			result.push_back(std::string({ letter }));
+		}
+	}
+	else
+	{
+		std::vector<std::string> combinations = LetterCombinationsRecursive(headless);
+		const std::vector<char>& letters = telephone.find(digit)->second;
+		for (char letter : letters)
+		{
+			for (const std::string& combination : combinations)
+			{
+				result.push_back(std::string({ letter }) + combination);
+			}
+		}
+	}
+
+	return result;
+}
+
+std::vector<std::string> LetterCombinations(const std::string& digits)
+{
+	std::vector<std::string> result = LetterCombinationsRecursive(digits);
+	std::sort(result.begin(), result.end());
+	return result;
+}
+
+//
+// https://leetcode.com/problems/valid-parentheses/
+//
+
+bool IsValid(const std::string& s)
+{
+	std::stack<char> brackets;
+
+	for (char c : s)
+	{
+		switch (c)
+		{
+			case ')':
+			{
+				if (brackets.top() != '(')
+				{
+					return false;
+				}
+				brackets.pop();
+			}
+			break;
+			case ']':
+			{
+				if (brackets.top() != '[')
+				{
+					return false;
+				}
+				brackets.pop();
+			}
+			break;
+			case '}':
+			{
+				if (brackets.top() != '{')
+				{
+					return false;
+				}
+				brackets.pop();
+			}
+			break;
+			default:
+			{
+				brackets.push(c);
+			}
+			break;
+		}
+	}
+
+	return brackets.empty();
+}
+
 int main(int argc, char* argv[])
 {
 	PrintTwoSum({ 2, 7, 11, 15 }, 9);
@@ -321,6 +567,44 @@ int main(int argc, char* argv[])
 	assert(i2r2 == "LVIII");
 	std::string i2r3 = IntToRoman(1994);
 	assert(i2r3 == "MCMXCIV");
+
+	int r2i1 = RomanToInt("III");
+	assert(r2i1 == 3);
+	int r2i2 = RomanToInt("LVIII");
+	assert(r2i2 == 58);
+	int r2i3 = RomanToInt("MCMXCIV");
+	assert(r2i3 == 1994);
+
+	std::string p1 = LongestCommonPrefix({ "flower", "flow", "flight" });
+	assert(p1 == "fl");
+	std::string p2 = LongestCommonPrefix({ "dog", "racecar", "car" });
+	assert(p2 == "");
+
+	std::vector<std::vector<int>> ts1 = ThreeSum({ -1, 0, 1, 2, -1, -4 });
+	assert(ts1 == std::vector<std::vector<int>>({ { -1, -1, 2 }, {-1, 0, 1} }));
+	std::vector<std::vector<int>> ts2 = ThreeSum({ 0, 1, 1 });
+	assert(ts2.empty());
+	std::vector<std::vector<int>> ts3 = ThreeSum({ 0, 0, 0 });
+	assert(ts3 == std::vector<std::vector<int>>({ {0, 0, 0} }));
+
+	int tsc1 = ThreeSumClosest({ -1, 2, 1, -4 }, 1);
+	assert(tsc1 == 2);
+	int tsc2 = ThreeSumClosest({ 0, 0, 0 }, 1);
+	assert(tsc2 == 0);
+
+	std::vector<std::string> lc1 = LetterCombinations("23");
+	assert(lc1 == std::vector<std::string>({"ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"}));
+
+	bool brac1 = IsValid("()");
+	assert(brac1 == true);
+	bool brac2 = IsValid("()[]{}");
+	assert(brac2 == true);
+	bool brac3 = IsValid("(]");
+	assert(brac3 == false);
+	bool brac4 = IsValid("([])");
+	assert(brac4 == true);
+	bool brac5 = IsValid("([)]");
+	assert(brac5 == false);
 
 	return 0;
 }
